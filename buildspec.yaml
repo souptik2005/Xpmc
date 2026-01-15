@@ -1,0 +1,20 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - yum update -y
+      - yum install -y nginx
+
+  build:
+    commands:
+      - echo "Build started on $(date)"
+      - cp index.html /usr/share/nginx/html/index.html
+
+  post_build:
+    commands:
+      - echo "NGINX installed successfully"
+
+artifacts:
+  files:
+    - /usr/share/nginx/html/**
