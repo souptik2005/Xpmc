@@ -1,36 +1,39 @@
-#!/bin/bash 
+#!/bin/bash
+# ============================================================
+# AWS CodeDeploy Agent Installation Script
+# OS      : Ubuntu 22.04
+# Purpose : Install, enable, and verify CodeDeploy agent
+# ============================================================
 
-# This script installs the CodeDeploy agent and its prerequisites on Ubuntu 22.04.  
+set -e
 
-# Update package list
-sudo apt-get update 
+echo "========== Updating system =========="
+sudo apt update -y
 
-# Install Ruby and its dependencies
-sudo apt-get install ruby-full ruby-webrick wget -y 
+echo "========== Installing dependencies =========="
+sudo apt install -y ruby-full wget curl
 
-# Change to temporary directory
-cd /tmp 
+echo "========== Moving to /tmp directory =========="
+cd /tmp
 
-# Download the CodeDeploy agent package
-wget https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/releases/codedeploy-agent_1.3.2-1902_all.deb 
+echo "========== Downloading CodeDeploy installer =========="
+if [ ! -f install ]; then
+  wget https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/install
+fi
 
-# Create a directory to extract the package contents
-mkdir codedeploy-agent_1.3.2-1902_ubuntu22 
+echo "========== Granting execute permission =========="
+chmod +x install
 
-# Extract the package contents
-dpkg-deb -R codedeploy-agent_1.3.2-1902_all.deb codedeploy-agent_1.3.2-1902_ubuntu22 
+echo "========== Installing CodeDeploy agent =========="
+sudo ./install auto
 
-# Update the package dependencies to use Ruby 3.0
-sed 's/Depends:.*/Depends:ruby3.0/' -i ./codedeploy-agent_1.3.2-1902_ubuntu22/DEBIAN/control 
+echo "========== Enabling CodeDeploy service =========="
+sudo systemctl enable codedeploy-agent
 
-# Repackage the updated package
-dpkg-deb -b codedeploy-agent_1.3.2-1902_ubuntu22/ 
+echo "========== Starting CodeDeploy service =========="
+sudo systemctl start codedeploy-agent
 
-# Install the updated package
-sudo dpkg -i codedeploy-agent_1.3.2-1902_ubuntu22.deb 
+echo "========== Verifying CodeDeploy agent status =========="
+sudo systemctl status codedeploy-agent --no-pager
 
-# List all systemd units that contain "codedeploy" in their name
-systemctl list-units --type=service | grep codedeploy 
-
-# Check the status of the CodeDeploy agent service
-sudo service codedeploy-agent status
+echo "========== CodeDeploy Agent Installed Successfully =========="
